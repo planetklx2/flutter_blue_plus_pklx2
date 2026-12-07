@@ -2663,7 +2663,8 @@ public class FlutterBluePlusPlugin implements
         // perf: only add keys if they exists
         HashMap<String, Object> map = new HashMap<>();
         if (device.getAddress() != null) {map.put("remote_id", device.getAddress());};
-        if (device.getName() != null)    {map.put("platform_name", device.getName());}
+        String platformName = readOptionalDeviceName(device);
+        if (platformName != null)        {map.put("platform_name", platformName);}
         if (connectable)                 {map.put("connectable", 1);}
         if (advName != null)             {map.put("adv_name", advName);}
         if (txPower != min)              {map.put("tx_power_level", txPower);}
@@ -2679,8 +2680,17 @@ public class FlutterBluePlusPlugin implements
     HashMap<String, Object> bmBluetoothDevice(BluetoothDevice device) {
         HashMap<String, Object> map = new HashMap<>();
         map.put("remote_id", device.getAddress());
-        map.put("platform_name", device.getName());
+        map.put("platform_name", readOptionalDeviceName(device));
         return map;
+    }
+
+    private String readOptionalDeviceName(BluetoothDevice device) {
+        try {
+            return device.getName();
+        } catch (SecurityException denied) {
+            // Android can revoke BLUETOOTH_CONNECT while callbacks are pending.
+            return null;
+        }
     }
 
     HashMap<String, Object> bmBluetoothService(
