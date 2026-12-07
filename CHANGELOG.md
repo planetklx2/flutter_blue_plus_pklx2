@@ -8,6 +8,7 @@ This log records changes from the BSD-licensed FlutterBluePlus 1.36.8 baseline. 
 - Android: keep scan and device events working if Android denies access to a remote device name.
 - Android: ignore connection callbacks from old sessions and duplicate connected callbacks from the current session.
 - Darwin: stop polling for MTU changes when no devices are connected.
+- Web: stop waiting for a descriptor-written event after toggling notifications.
 
 ## pklx2-v1.0.0
 

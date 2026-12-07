@@ -500,7 +500,8 @@ final class FlutterBluePlusWeb extends FlutterBluePlusPlatform {
       );
     }
 
-    return true;
+    // Web Bluetooth handles the descriptor write without emitting a separate event.
+    return false;
   }
 
   @override
