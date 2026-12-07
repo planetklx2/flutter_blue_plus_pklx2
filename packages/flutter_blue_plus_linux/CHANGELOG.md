@@ -1,19 +1,4 @@
-## 3.0.2
-* Return unknown state if adaptors list empty (#1190)
-* Return empty name if adaptors list empty (#1191)
-* Return start scan false if adaptors list empty (#1193)
-* Return stop scan false if adaptors list empty (#1194)
-* Return turn off false if adaptors list empty (#1195)
-* Return turn on false if adaptors list empty (#1196)
+# flutter_blue_plus_linux changelog
 
-## 3.0.1
-* Implement on turn on response stream (#1174)
-
-## 3.0.0
-* Update platform interface version to 3.0.0
-
-## 2.0.0
-* Replace void return types with bool return types
-
-## 1.0.0
-* Initial release
+- [PKLX2 changes since FlutterBluePlus 1.36.8](../../CHANGELOG.md)
+- [Original package changelog at the BSD baseline](https://github.com/planetklx2/flutter_blue_plus_pklx2/blob/upstream-1.36.8/packages/flutter_blue_plus_linux/CHANGELOG.md)

@@ -1,12 +1,4 @@
-## 3.0.1
-* Don't wait for CCCD write for `setNotifyValue` on web (#1153)
-* Fix `getAdapterState` and `discoverServices`
+# flutter_blue_plus_web changelog
 
-## 3.0.0
-* Add support for web optional services (#1124)
-
-## 2.0.0
-* Replace void return types with bool return types
-
-## 1.0.0
-* Initial release
+- [PKLX2 changes since FlutterBluePlus 1.36.8](../../CHANGELOG.md)
+- [Original package changelog at the BSD baseline](https://github.com/planetklx2/flutter_blue_plus_pklx2/blob/upstream-1.36.8/packages/flutter_blue_plus_web/CHANGELOG.md)

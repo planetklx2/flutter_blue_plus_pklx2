@@ -4,7 +4,8 @@ This fork maintains the BSD 3-Clause release of FlutterBluePlus 1.36.8 on `bsd-1
 
 - Keep the original [license and copyright notices](LICENSE). Do not merge newer upstream branches or copy changes introduced under the FlutterBluePlus License.
 - Keep patches small and test them. The `beforeWrite` callback can reject a characteristic write after both Dart queues, before the platform call.
-- Use Git release tags in the form `1.36.8-pklx2.N`. Pin the release commit and set the dependency path to `packages/flutter_blue_plus`. The Dart package name and imports stay the same; these releases are not published to pub.dev.
+- See the [PKLX2 changelog](https://github.com/planetklx2/flutter_blue_plus_pklx2/blob/bsd-1.36/CHANGELOG.md) for changes since 1.36.8. Git release tags use `pklx2-vMAJOR.MINOR.PATCH`.
+- Pin the release commit and set the dependency path to `packages/flutter_blue_plus`. The Dart package name and imports stay the same; these releases are not published to pub.dev.
 
 The original 1.36.8 documentation follows. Its pub.dev links refer to the upstream package.
 

@@ -1,16 +1,4 @@
-## 4.0.1
-* fix unrecognized selector sent to instance (regression from 4.0.0)
+# flutter_blue_plus_darwin changelog
 
-## 4.0.0
-* Use bytes instead of hex for platform communication (#1130)
-
-## 3.0.0
-* Update platform interface version to 3.0.0
-
-## 2.0.1
-* Add log color
-
-## 2.0.0
-* Combine the packages previously published as flutter_blue_plus_ios and flutter_blue_plus_macos
-* Add support for Swift Package Manager
-* Replace void return types with bool return types
+- [PKLX2 changes since FlutterBluePlus 1.36.8](../../CHANGELOG.md)
+- [Original package changelog at the BSD baseline](https://github.com/planetklx2/flutter_blue_plus_pklx2/blob/upstream-1.36.8/packages/flutter_blue_plus_darwin/CHANGELOG.md)

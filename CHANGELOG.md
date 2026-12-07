@@ -1,0 +1,12 @@
+# PKLX2 changelog
+
+This log records changes from the BSD-licensed FlutterBluePlus 1.36.8 baseline. See [`upstream-1.36.8`](https://github.com/planetklx2/flutter_blue_plus_pklx2/tree/upstream-1.36.8) for the original package changelogs.
+
+## Unreleased
+
+- Darwin: report an RSSI read error instead of crashing when Core Bluetooth returns no measurement.
+- Android: keep scan and device events working if Android denies access to a remote device name.
+
+## pklx2-v1.0.0
+
+- Add an optional `beforeWrite` callback to `BluetoothCharacteristic.write()`. It can reject a queued write before the platform call.
