@@ -11,8 +11,10 @@ import 'src/web_bluetooth.dart';
 
 final class FlutterBluePlusWeb extends FlutterBluePlusPlatform {
   late final _characteristicValueChangedEventListener = _handleCharacteristicValueChanged.toJS;
+  late final _gattServerDisconnectedListener = _handleGattServerDisconnected.toJS;
 
   final _devices = <DeviceIdentifier, BluetoothDevice>{};
+  final _connectedDevices = <DeviceIdentifier, BluetoothDevice>{};
 
   // for instanceIds
   final _charCache = <DeviceIdentifier, Map<Guid, Map<Guid, List<BluetoothRemoteGATTCharacteristic>>>>{};
@@ -93,7 +95,7 @@ final class FlutterBluePlusWeb extends FlutterBluePlusPlatform {
   Future<bool> connect(
     BmConnectRequest request,
   ) async {
-    final device = _devices[request.remoteId];
+    final device = _connectedDevices[request.remoteId] ?? _devices[request.remoteId];
 
     if (device == null) {
       throw Exception(
@@ -109,8 +111,16 @@ final class FlutterBluePlusWeb extends FlutterBluePlusPlatform {
       );
     }
 
+    // A reconnect can get here before the browser reports the previous drop.
+    final reportedPreviousDisconnect = !gatt.connected && _reportDisconnected(device);
     await gatt.connect().toDart;
 
+    _connectedDevices[request.remoteId] = device;
+    device.addEventListener('gattserverdisconnected', _gattServerDisconnectedListener);
+    final connectedEvent = reportedPreviousDisconnect
+        ? onConnectionStateChanged.firstWhere((event) =>
+            event.remoteId == request.remoteId && event.connectionState == BmConnectionStateEnum.connected)
+        : null;
     _onConnectionStateChangedController.add(
       BmConnectionStateResponse(
         remoteId: device.remoteId,
@@ -120,6 +130,12 @@ final class FlutterBluePlusWeb extends FlutterBluePlusPlatform {
       ),
     );
 
+    if (connectedEvent != null) {
+      // The core's first event belongs to the old connection. Wait for the new
+      // event here instead so the core can skip its wait and return connected.
+      await connectedEvent;
+      return false;
+    }
     return true;
   }
 
@@ -127,7 +143,7 @@ final class FlutterBluePlusWeb extends FlutterBluePlusPlatform {
   Future<bool> disconnect(
     BmDisconnectRequest request,
   ) async {
-    final device = _devices[request.remoteId];
+    final device = _connectedDevices[request.remoteId] ?? _devices[request.remoteId];
 
     if (device == null) {
       throw Exception(
@@ -143,20 +159,36 @@ final class FlutterBluePlusWeb extends FlutterBluePlusPlatform {
       );
     }
 
+    final wasConnected = _connectedDevices.containsKey(request.remoteId);
     gatt.disconnect();
+    _reportDisconnected(device);
+    return wasConnected;
+  }
 
-    // drop cache for this device to avoid stale entries
-    _charCache.remove(request.remoteId);
+  void _handleGattServerDisconnected(Event event) {
+    final device = event.target as BluetoothDevice;
+    // A delayed browser event must not clear a connection that is now live.
+    if (device.gatt?.connected == false) {
+      _reportDisconnected(device);
+    }
+  }
 
+  bool _reportDisconnected(BluetoothDevice device) {
+    final remoteId = device.remoteId;
+    if (!identical(_connectedDevices[remoteId], device)) {
+      return false;
+    }
+    _connectedDevices.remove(remoteId);
+    device.removeEventListener('gattserverdisconnected', _gattServerDisconnectedListener);
+    _charCache.remove(remoteId);
     _onConnectionStateChangedController.add(
       BmConnectionStateResponse(
-        remoteId: device.remoteId,
+        remoteId: remoteId,
         connectionState: BmConnectionStateEnum.disconnected,
         disconnectReasonCode: null,
         disconnectReasonString: null,
       ),
     );
-
     return true;
   }
 
