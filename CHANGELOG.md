@@ -10,6 +10,7 @@ This log records changes from the BSD-licensed FlutterBluePlus 1.36.8 baseline. 
 - Darwin: stop polling for MTU changes when no devices are connected.
 - Web: stop waiting for a descriptor-written event after toggling notifications.
 - Web: report device-initiated disconnects, clear cached characteristics, and avoid duplicate disconnect events.
+- Release the descriptor listener when a notification change finishes, including when the platform does not send a reply.
 
 ## pklx2-v1.0.0
 

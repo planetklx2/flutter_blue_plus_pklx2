@@ -281,24 +281,29 @@ class BluetoothCharacteristic {
           .where((p) => p.descriptorUuid == cccdUuid)
           .where((p) => p.instanceId == instanceId);
 
-      // Start listening now, before invokeMethod, to ensure we don't miss the response
-      Future<BmDescriptorData> futureResponse = responseStream.first;
+      final responses = StreamIterator(responseStream);
+      try {
+        // Listen before invoking the platform: it can reply before the call returns.
+        final next = responses.moveNext()..ignore();
+        final hasCCCD =
+            await FlutterBluePlus._invokePlatform(() => FlutterBluePlusPlatform.instance.setNotifyValue(request));
 
-      // invoke
-      bool hasCCCD =
-          await FlutterBluePlus._invokePlatform(() => FlutterBluePlusPlatform.instance.setNotifyValue(request));
+        if (hasCCCD) {
+          final received = await next
+              .fbpEnsureAdapterIsOn("setNotifyValue")
+              .fbpEnsureDeviceIsConnected(device, "setNotifyValue")
+              .fbpTimeout(timeout, "setNotifyValue");
+          if (!received) {
+            throw StateError("No element");
+          }
 
-      // wait for CCCD descriptor to be written?
-      if (hasCCCD) {
-        BmDescriptorData response = await futureResponse
-            .fbpEnsureAdapterIsOn("setNotifyValue")
-            .fbpEnsureDeviceIsConnected(device, "setNotifyValue")
-            .fbpTimeout(timeout, "setNotifyValue");
-
-        // failed?
-        if (!response.success) {
-          throw FlutterBluePlusException(_nativeError, "setNotifyValue", response.errorCode, response.errorString);
+          final response = responses.current;
+          if (!response.success) {
+            throw FlutterBluePlusException(_nativeError, "setNotifyValue", response.errorCode, response.errorString);
+          }
         }
+      } finally {
+        await responses.cancel();
       }
     } finally {
       mtx.give();
