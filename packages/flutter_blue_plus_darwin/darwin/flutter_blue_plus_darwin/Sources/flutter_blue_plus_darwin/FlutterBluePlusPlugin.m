@@ -136,17 +136,6 @@ typedef NS_ENUM(NSUInteger, LogLevel) {
 
             self.centralManager = [[CBCentralManager alloc] initWithDelegate:self queue:nil options:options];
         }
-        // initialize timer
-        if (self.checkForMtuChangesTimer == nil)
-        {
-            Log(LDEBUG, @"initializing checkForMtuChangesTimer");
-
-            self.checkForMtuChangesTimer = [NSTimer scheduledTimerWithTimeInterval:0.025
-                target:self
-                selector:@selector(checkForMtuChangesCallback) 
-                userInfo:@{}
-                repeats:YES];
-        }
         // check that we have an adapter, except for the 
         // functions that don't need it
         if (self.centralManager == nil && 
@@ -1038,6 +1027,12 @@ typedef NS_ENUM(NSUInteger, LogLevel) {
 // the connection process, but there is no platform callback for it.
 - (void)checkForMtuChangesCallback
 {
+    if (self.connectedPeripherals.count == 0) {
+        [self.checkForMtuChangesTimer invalidate];
+        self.checkForMtuChangesTimer = nil;
+        return;
+    }
+
     for (NSString *key in self.connectedPeripherals) {
 
         CBPeripheral *peripheral = [self.connectedPeripherals objectForKey:key];
@@ -1261,6 +1256,14 @@ typedef NS_ENUM(NSUInteger, LogLevel) {
 
     // remove from currently connecting peripherals
     [self.currentlyConnectingPeripherals removeObjectForKey:remoteId];
+
+    if (self.checkForMtuChangesTimer == nil) {
+        self.checkForMtuChangesTimer = [NSTimer scheduledTimerWithTimeInterval:0.025
+            target:self
+            selector:@selector(checkForMtuChangesCallback)
+            userInfo:nil
+            repeats:YES];
+    }
 
     // Register self as delegate for peripheral
     peripheral.delegate = self;
