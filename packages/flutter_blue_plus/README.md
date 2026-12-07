@@ -1,3 +1,15 @@
+# FlutterBluePlus PKLX2
+
+This fork maintains the BSD 3-Clause release of FlutterBluePlus 1.36.8 on `bsd-1.36`. The `upstream-1.36.8` tag records the unmodified base. The `master` branch is an upstream reference, not the BSD release branch.
+
+- Keep the original [license and copyright notices](LICENSE). Do not merge newer upstream branches or copy changes introduced under the FlutterBluePlus License.
+- Keep patches small and test them. The `beforeWrite` callback can reject a characteristic write after both Dart queues, before the platform call.
+- Use Git release tags in the form `1.36.8-pklx2.N`. Pin the release commit and set the dependency path to `packages/flutter_blue_plus`. The Dart package name and imports stay the same; these releases are not published to pub.dev.
+
+The original 1.36.8 documentation follows. Its pub.dev links refer to the upstream package.
+
+---
+
 [![pub package](https://img.shields.io/pub/v/flutter_blue_plus.svg)](https://pub.dartlang.org/packages/flutter_blue_plus)
 [![Chat](https://img.shields.io/discord/634853295160033301.svg?style=flat-square&colorB=758ED3)](https://discord.gg/Yk5Efra)
 

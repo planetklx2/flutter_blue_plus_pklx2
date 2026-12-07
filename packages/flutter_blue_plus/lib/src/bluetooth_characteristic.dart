@@ -172,8 +172,11 @@ class BluetoothCharacteristic {
   ///         2. the peripheral device must support the 'long write' ble protocol.
   ///         3. Interrupted transfers can leave the characteristic in a partially written state
   ///         4. If the mtu is small, it is very very slow.
+  /// [beforeWrite] runs after both queues, immediately before the platform call.
+  /// Throw from the callback to cancel the write.
   Future<void> write(List<int> value,
-      {bool withoutResponse = false, bool allowLongWrite = false, int timeout = 15}) async {
+      {bool withoutResponse = false, bool allowLongWrite = false, int timeout = 15,
+      void Function()? beforeWrite}) async {
     //  check args
     if (withoutResponse && allowLongWrite) {
       throw ArgumentError("cannot longWrite withoutResponse, not allowed on iOS or Android");
@@ -210,11 +213,13 @@ class BluetoothCharacteristic {
           .where((p) => p.characteristicUuid == request.characteristicUuid)
           .where((p) => p.instanceId == instanceId);
 
-      // Start listening now, before invokeMethod, to ensure we don't miss the response
-      Future<BmCharacteristicData> futureResponse = responseStream.first;
-
-      // invoke
-      await FlutterBluePlus._invokePlatform(() => FlutterBluePlusPlatform.instance.writeCharacteristic(request));
+      late Future<BmCharacteristicData> futureResponse;
+      await FlutterBluePlus._invokePlatform(() {
+        beforeWrite?.call();
+        // Listen before invoking the platform so we do not miss the response.
+        futureResponse = responseStream.first;
+        return FlutterBluePlusPlatform.instance.writeCharacteristic(request);
+      });
 
       // wait for response so that we can:
       //  1. check for success (writeWithResponse)
