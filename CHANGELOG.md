@@ -6,6 +6,7 @@ This log records changes from the BSD-licensed FlutterBluePlus 1.36.8 baseline. 
 
 - Darwin: report an RSSI read error instead of crashing when Core Bluetooth returns no measurement.
 - Android: keep scan and device events working if Android denies access to a remote device name.
+- Android: ignore connection callbacks from old sessions and duplicate connected callbacks from the current session.
 
 ## pklx2-v1.0.0
 

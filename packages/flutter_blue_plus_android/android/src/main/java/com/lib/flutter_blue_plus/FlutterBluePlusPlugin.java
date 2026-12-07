@@ -2192,6 +2192,23 @@ public class FlutterBluePlusPlugin implements
 
                 String remoteId = gatt.getDevice().getAddress();
 
+                BluetoothGatt connected = mConnectedDevices.get(remoteId);
+                BluetoothGatt current = mCurrentlyConnectingDevices.get(remoteId);
+                if (current == null) {
+                    current = connected != null ? connected : mAutoConnected.get(remoteId);
+                }
+                if (current != null && current != gatt) {
+                    // Clean up the old GATT without touching the current connection's state.
+                    if (newState == BluetoothProfile.STATE_CONNECTED) {
+                        gatt.disconnect();
+                    }
+                    gatt.close();
+                    return;
+                }
+                if (newState == BluetoothProfile.STATE_CONNECTED && connected == gatt) {
+                    return; // A duplicate must not reset the negotiated MTU.
+                }
+
                 // edge case. see function for details
                 if (handleUnexpectedConnectionEvents(gatt, newState, remoteId)) {
                     return;
