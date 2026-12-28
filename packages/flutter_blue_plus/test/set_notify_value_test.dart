@@ -37,32 +37,37 @@ final class _Platform extends FlutterBluePlusPlatform {
       notify(request);
 }
 
+Future<(_Platform, BluetoothCharacteristic)> _connect() async {
+  final platform = _Platform();
+  FlutterBluePlusPlatform.instance = platform;
+  addTearDown(() async {
+    await platform.adapter.close();
+    await platform.connection.close();
+    await platform.descriptors.close();
+  });
+  await FlutterBluePlus.setLogLevel(LogLevel.none);
+  const remote = DeviceIdentifier('AA:BB:CC:DD:EE:FF');
+  platform.adapter
+      .add(BmBluetoothAdapterState(adapterState: BmAdapterStateEnum.on));
+  platform.connection.add(BmConnectionStateResponse(
+    remoteId: remote,
+    connectionState: BmConnectionStateEnum.connected,
+    disconnectReasonCode: null,
+    disconnectReasonString: null,
+  ));
+  final characteristic = BluetoothCharacteristic(
+    remoteId: remote,
+    serviceUuid: Guid('180a'),
+    characteristicUuid: Guid('2a29'),
+  );
+  return (platform, characteristic);
+}
+
 void main() {
   test(
       'descriptor listeners are released even when a notification change gets no reply',
       () async {
-    final platform = _Platform();
-    FlutterBluePlusPlatform.instance = platform;
-    addTearDown(() async {
-      await platform.adapter.close();
-      await platform.connection.close();
-      await platform.descriptors.close();
-    });
-    await FlutterBluePlus.setLogLevel(LogLevel.none);
-    const remote = DeviceIdentifier('AA:BB:CC:DD:EE:FF');
-    platform.adapter
-        .add(BmBluetoothAdapterState(adapterState: BmAdapterStateEnum.on));
-    platform.connection.add(BmConnectionStateResponse(
-      remoteId: remote,
-      connectionState: BmConnectionStateEnum.connected,
-      disconnectReasonCode: null,
-      disconnectReasonString: null,
-    ));
-    final characteristic = BluetoothCharacteristic(
-      remoteId: remote,
-      serviceUuid: Guid('180a'),
-      characteristicUuid: Guid('2a29'),
-    );
+    final (platform, characteristic) = await _connect();
     final baseline = platform.descriptorListeners;
 
     platform.notify = (_) async => false;
@@ -99,5 +104,38 @@ void main() {
     };
     expect(await characteristic.setNotifyValue(true), isTrue);
     expect(platform.descriptorListeners, baseline);
+  });
+
+  test('queued notification change can reject a replacement connection',
+      () async {
+    final (platform, characteristic) = await _connect();
+    final enteredPlatform = Completer<void>();
+    final finishPlatform = Completer<bool>();
+    var calls = 0;
+    platform.notify = (_) {
+      calls++;
+      if (calls == 1) {
+        enteredPlatform.complete();
+        return finishPlatform.future;
+      }
+      return Future.value(false);
+    };
+    final pending = characteristic.setNotifyValue(true);
+    await enteredPlatform.future;
+
+    var sameConnection = true;
+    final changed = StateError('Connection changed');
+    final queued = characteristic.setNotifyValue(false, beforeNotify: () {
+      if (!sameConnection) throw changed;
+    });
+    final rejected = expectLater(queued, throwsA(same(changed)));
+    sameConnection = false;
+    finishPlatform.complete(false);
+
+    expect(await pending, isTrue);
+    await rejected;
+    expect(calls, 1);
+    expect(platform.descriptorListeners, 0);
+    expect(await characteristic.setNotifyValue(false), isTrue);
   });
 }

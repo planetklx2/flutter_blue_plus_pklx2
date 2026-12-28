@@ -244,7 +244,9 @@ class BluetoothCharacteristic {
   ///   - If a characteristic supports both notifications and indications,
   ///     we use notifications. This is a limitation of CoreBluetooth on iOS.
   ///   - [forceIndications] Android Only. force indications to be used instead of notifications.
-  Future<bool> setNotifyValue(bool notify, {int timeout = 15, bool forceIndications = false}) async {
+  ///   - [beforeNotify] if supplied, runs after both Dart queues, before platform dispatch.
+  Future<bool> setNotifyValue(bool notify,
+      {int timeout = 15, bool forceIndications = false, void Function()? beforeNotify}) async {
     // check connected
     if (device.isDisconnected) {
       throw FlutterBluePlusException(
@@ -283,10 +285,13 @@ class BluetoothCharacteristic {
 
       final responses = StreamIterator(responseStream);
       try {
-        // Listen before invoking the platform: it can reply before the call returns.
-        final next = responses.moveNext()..ignore();
-        final hasCCCD =
-            await FlutterBluePlus._invokePlatform(() => FlutterBluePlusPlatform.instance.setNotifyValue(request));
+        late Future<bool> next;
+        final hasCCCD = await FlutterBluePlus._invokePlatform(() {
+          beforeNotify?.call();
+          // Listen before invoking the platform: it can reply before the call returns.
+          next = responses.moveNext()..ignore();
+          return FlutterBluePlusPlatform.instance.setNotifyValue(request);
+        });
 
         if (hasCCCD) {
           final received = await next

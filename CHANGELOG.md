@@ -2,6 +2,10 @@
 
 This log records changes from the BSD-licensed FlutterBluePlus 1.36.8 baseline. See [`upstream-1.36.8`](https://github.com/planetklx2/flutter_blue_plus_pklx2/tree/upstream-1.36.8) for the original package changelogs.
 
+## Unreleased
+
+- Add an optional `beforeNotify` callback to `BluetoothCharacteristic.setNotifyValue()`. It can reject a queued notification change before the platform call.
+
 ## pklx2-v1.1.0
 
 - Darwin: report an RSSI read error instead of crashing when Core Bluetooth returns no measurement.
